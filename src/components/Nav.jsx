@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 const items = [
   ['about', 'About'],
@@ -14,6 +14,8 @@ export default function Nav() {
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const [progress, setProgress] = useState(0)
+  const linksRef = useRef(null)
+  const indRef = useRef(null)
 
   useEffect(() => {
     const onScroll = () => {
@@ -38,6 +40,25 @@ export default function Nav() {
     return () => io.disconnect()
   }, [])
 
+  // sliding pill behind the active link (desktop)
+  useEffect(() => {
+    const place = () => {
+      const ind = indRef.current
+      const a = linksRef.current?.querySelector('a.is-active')
+      if (!ind) return
+      if (!a) {
+        ind.style.opacity = '0'
+        return
+      }
+      ind.style.opacity = '1'
+      ind.style.width = `${a.offsetWidth}px`
+      ind.style.transform = `translateX(${a.offsetLeft}px)`
+    }
+    place()
+    window.addEventListener('resize', place)
+    return () => window.removeEventListener('resize', place)
+  }, [active])
+
   return (
     <>
       <div className="progress" style={{ transform: `scaleX(${progress})` }} />
@@ -45,7 +66,8 @@ export default function Nav() {
         <a href="#top" className="nav__logo" aria-label="Back to top">
           <span>JJ</span>
         </a>
-        <nav className="nav__links" aria-label="Primary">
+        <nav className="nav__links" aria-label="Primary" ref={linksRef}>
+          <span className="nav__ind" ref={indRef} aria-hidden="true" />
           {items.map(([id, label]) => (
             <a key={id} href={`#${id}`} className={active === id ? 'is-active' : ''} onClick={() => setOpen(false)}>
               {label}

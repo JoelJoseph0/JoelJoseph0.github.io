@@ -72,6 +72,15 @@ export default function SkillSphere() {
     const guide = new THREE.Mesh(new THREE.SphereGeometry(RAD * 0.98, 20, 14), guideMat)
     group.add(guide)
 
+    // glowing wireframe core + equator ring
+    const coreMat = new THREE.MeshBasicMaterial({ color: '#7c3aed', wireframe: true, transparent: true, opacity: 0.16 })
+    const core = new THREE.Mesh(new THREE.IcosahedronGeometry(1.0, 2), coreMat)
+    group.add(core)
+    const eqMat = new THREE.MeshBasicMaterial({ color: '#4f46e5', transparent: true, opacity: 0.22 })
+    const eq = new THREE.Mesh(new THREE.TorusGeometry(RAD * 0.98, 0.01, 6, 160), eqMat)
+    eq.rotation.x = Math.PI / 2
+    group.add(eq)
+
     // word sprites
     const sprites = []
     const N = sphereSkills.length
@@ -84,7 +93,8 @@ export default function SkillSphere() {
       const { tex, aspect } = makeLabel(text, COLORS[colorKey])
       const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false })
       const sp = new THREE.Sprite(mat)
-      sp.position.set(Math.cos(th) * r * RAD, y * RAD, Math.sin(th) * r * RAD)
+      sp.userData.pos = new THREE.Vector3(Math.cos(th) * r * RAD, y * RAD, Math.sin(th) * r * RAD)
+      sp.position.set(0, 0, 0)
       sp.userData.base = new THREE.Vector2(aspect * 0.44, 0.44)
       sp.scale.set(sp.userData.base.x, sp.userData.base.y, 1)
       group.add(sp)
@@ -141,7 +151,14 @@ export default function SkillSphere() {
 
     // only render while on screen
     let visible = true
-    const io = new IntersectionObserver(([en]) => (visible = en.isIntersecting), { threshold: 0 })
+    let introStart = reduceMotion ? 0 : -1 // words fly out of the core the first time the sphere scrolls into view
+    const io = new IntersectionObserver(
+      ([en]) => {
+        visible = en.isIntersecting
+        if (visible && introStart < 0) introStart = performance.now()
+      },
+      { threshold: 0.25 },
+    )
     io.observe(wrap)
 
     const world = new THREE.Vector3()
@@ -159,12 +176,19 @@ export default function SkillSphere() {
       group.rotation.x = Math.max(-1.1, Math.min(1.1, group.rotation.x + vel.x))
       group.updateMatrixWorld()
 
+      core.rotation.y -= 0.004
+      core.rotation.x += 0.002
+
+      const now = performance.now()
       let best = -1
       let bestD = 0.16
       sprites.forEach((sp, i) => {
+        const p = introStart < 0 ? 0 : Math.min(1, Math.max(0, (now - introStart - i * 35) / 900))
+        const back = 1 + 2.70158 * Math.pow(p - 1, 3) + 1.70158 * Math.pow(p - 1, 2) // easeOutBack
+        sp.position.copy(sp.userData.pos).multiplyScalar(back)
         sp.getWorldPosition(world)
         const depth = (world.z + RAD) / (2 * RAD) // 0 back … 1 front
-        sp.material.opacity = 0.18 + 0.82 * Math.pow(depth, 1.4)
+        sp.material.opacity = (0.18 + 0.82 * Math.pow(depth, 1.4)) * p
         sp.renderOrder = Math.round(depth * 100)
         if (ptr.inside && depth > 0.45) {
           proj.copy(world).project(camera)
@@ -201,12 +225,16 @@ export default function SkillSphere() {
       disposables.forEach((d) => d.dispose())
       guide.geometry.dispose()
       guideMat.dispose()
+      core.geometry.dispose()
+      coreMat.dispose()
+      eq.geometry.dispose()
+      eqMat.dispose()
       renderer.dispose()
     }
   }, [])
 
   return (
-    <div ref={wrapRef} className="sphere" role="img" aria-label="Interactive 3D sphere of skills. Drag to rotate.">
+    <div ref={wrapRef} className="sphere" data-cursor="Drag" role="img" aria-label="Interactive 3D sphere of skills. Drag to rotate.">
       <canvas ref={canvasRef} />
       <span className="sphere__hint">Drag to spin</span>
     </div>

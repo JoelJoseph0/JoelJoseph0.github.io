@@ -8,6 +8,9 @@ import Projects from './components/Projects'
 import Skills from './components/Skills'
 import { Certifications, Education } from './components/Credentials'
 import Contact, { Footer } from './components/Contact'
+import Preloader from './components/Preloader'
+import Interactions from './components/Interactions'
+import { initScrollFx } from './lib/scrollFx'
 
 export default function App() {
   // Scroll-reveal: any element with .reveal fades up when it enters the viewport
@@ -27,8 +30,13 @@ export default function App() {
     return () => io.disconnect()
   }, [])
 
+  // Smooth scrolling, parallax, marquee and timeline effects
+  useEffect(() => initScrollFx(), [])
+
   return (
     <>
+      <Preloader />
+      <Interactions />
       <Background3D />
       <Nav />
       <main>

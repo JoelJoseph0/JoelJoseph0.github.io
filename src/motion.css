@@ -1,0 +1,480 @@
+/* ─────────────────────────────────────────────────────────────
+   Motion layer: preloader, cursor, hero choreography, scroll effects.
+   Loaded after index.css so it can refine the base styles.
+   ───────────────────────────────────────────────────────────── */
+
+/* ───────── Preloader ───────── */
+.pre {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  background: #15171c;
+  color: #fff;
+  transition: transform 1s cubic-bezier(0.76, 0, 0.24, 1);
+}
+.pre::after {
+  content: '';
+  position: absolute;
+  left: -10%;
+  right: -10%;
+  top: 100%;
+  height: 12vh;
+  background: #15171c;
+  border-radius: 0 0 50% 50% / 0 0 100% 100%;
+}
+.pre--lift {
+  transform: translateY(-112%);
+}
+.pre__center {
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+  transition:
+    opacity 0.4s,
+    transform 0.6s;
+}
+.pre--lift .pre__center {
+  opacity: 0;
+  transform: translateY(-20px);
+}
+.pre__mark {
+  width: 104px;
+  height: 104px;
+  overflow: visible;
+}
+.pre__ring {
+  fill: none;
+  stroke: url(#preGrad);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-dasharray: 340;
+  stroke-dashoffset: 340;
+  transform-origin: 60px 60px;
+  transform: rotate(-90deg);
+  animation: draw 1.4s cubic-bezier(0.6, 0, 0.2, 1) forwards;
+}
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.pre__jj {
+  fill: #fff;
+  font: 700 38px var(--display);
+  letter-spacing: -0.04em;
+  opacity: 0;
+  animation: fade-in 0.7s 0.35s forwards;
+}
+@keyframes fade-in {
+  to {
+    opacity: 1;
+  }
+}
+.pre__name {
+  margin: 0;
+  font: 500 13px var(--mono);
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.6);
+}
+.pre__bar {
+  width: 180px;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.pre__bar i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #7c7bff, #ff7a59);
+  transform-origin: 0 50%;
+}
+.pre__count {
+  margin: 0;
+  font: 500 12px var(--mono);
+  letter-spacing: 0.2em;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+/* Lock scroll while the curtain is up */
+html:not(.is-ready) {
+  overflow: hidden;
+}
+
+/* ───────── Entrance choreography (waits for html.is-ready) ───────── */
+.nav {
+  transition:
+    background 0.3s,
+    border-color 0.3s,
+    box-shadow 0.3s,
+    opacity 0.9s 0.9s,
+    translate 1s cubic-bezier(0.2, 0.8, 0.2, 1) 0.9s;
+}
+html:not(.is-ready) .nav {
+  opacity: 0;
+  translate: 0 -40px;
+}
+.hero__copy > :not(.hero__name) {
+  opacity: 0;
+  transform: translateY(22px);
+}
+html.is-ready .hero__copy > :not(.hero__name) {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--k, 0) * 110ms + 350ms),
+    transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--k, 0) * 110ms + 350ms);
+}
+.hero__scroll,
+.marquee {
+  opacity: 0;
+  transition: opacity 1s 1.6s;
+}
+html.is-ready .hero__scroll,
+html.is-ready .marquee {
+  opacity: 1;
+}
+
+/* hero copy drifts up and fades as you scroll away */
+.hero__copy {
+  translate: 0 calc(var(--hero-p, 0) * -70px);
+  opacity: calc(1 - var(--hero-p, 0) * 0.9);
+  will-change: translate, opacity;
+}
+
+/* animated mouse icon on the scroll cue */
+.hero__mouse {
+  position: relative;
+  width: 20px;
+  height: 32px;
+  border: 1.5px solid var(--muted);
+  border-radius: 12px;
+  background: none !important;
+}
+.hero__mouse i {
+  position: absolute;
+  left: 50%;
+  top: 6px;
+  width: 3px;
+  height: 7px;
+  margin-left: -1.5px;
+  border-radius: 2px;
+  background: var(--coral);
+  animation: wheel 1.8s ease-in-out infinite;
+}
+@keyframes wheel {
+  0% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+/* ───────── Custom cursor (mouse devices only) ───────── */
+html.has-cursor,
+html.has-cursor * {
+  cursor: none !important;
+}
+html.has-cursor input,
+html.has-cursor textarea {
+  cursor: text !important;
+}
+.cursor,
+.cursor__dot {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 300;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.cursor.is-visible,
+.cursor.is-visible + .cursor__dot {
+  opacity: 1;
+}
+.cursor__ring {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin: -18px 0 0 -18px;
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
+  font: 600 11px var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #fff;
+  transition:
+    width 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+    height 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+    margin 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+    background 0.3s,
+    border-color 0.3s,
+    opacity 0.3s,
+    transform 0.2s;
+}
+.cursor.is-hover .cursor__ring {
+  width: 62px;
+  height: 62px;
+  margin: -31px 0 0 -31px;
+  background: rgba(79, 70, 229, 0.14);
+  border-color: var(--indigo);
+}
+.cursor.has-label .cursor__ring {
+  width: 76px;
+  height: 76px;
+  margin: -38px 0 0 -38px;
+  background: var(--ink);
+  border-color: var(--ink);
+}
+.cursor.is-down .cursor__ring {
+  transform: scale(0.8);
+}
+.cursor.is-text .cursor__ring {
+  opacity: 0;
+}
+.cursor__dot {
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  border-radius: 50%;
+  background: var(--indigo);
+}
+.cursor.is-text ~ .cursor__dot {
+  opacity: 0;
+}
+
+/* ───────── Magnetic buttons & shine ───────── */
+.btn {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  transform: translate(var(--mx, 0px), var(--my, 0px));
+  transition:
+    transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.2s,
+    background 0.2s,
+    border-color 0.2s;
+}
+.btn:hover {
+  transform: translate(var(--mx, 0px), calc(var(--my, 0px) - 2px));
+}
+.btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.5) 50%, transparent 70%);
+  transform: translateX(-130%);
+  transition: transform 0.8s;
+}
+.btn--primary::after {
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.22) 50%, transparent 70%);
+  z-index: 0;
+}
+.btn:hover::after {
+  transform: translateX(130%);
+}
+.nav__logo span {
+  transform: translate(var(--mx, 0px), var(--my, 0px));
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* ───────── Card spotlight ───────── */
+.card {
+  position: relative;
+  isolation: isolate;
+}
+.card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: radial-gradient(340px circle at var(--cx, 50%) var(--cy, 0%), rgba(79, 70, 229, 0.1), rgba(242, 85, 44, 0.04) 45%, transparent 70%);
+  opacity: 0;
+  transition: opacity 0.3s;
+  pointer-events: none;
+}
+.card:hover::before {
+  opacity: 1;
+}
+.proj::before {
+  display: none;
+}
+
+/* ───────── Nav sliding pill ───────── */
+.nav__links {
+  position: relative;
+}
+.nav__links a {
+  position: relative;
+  z-index: 1;
+}
+.nav__ind {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 0;
+  width: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  opacity: 0;
+  transition:
+    transform 0.5s cubic-bezier(0.3, 1.2, 0.4, 1),
+    width 0.5s cubic-bezier(0.3, 1.2, 0.4, 1),
+    opacity 0.3s;
+}
+@media (min-width: 861px) {
+  .nav__links a.is-active {
+    background: transparent;
+  }
+}
+@media (max-width: 860px) {
+  .nav__ind {
+    display: none;
+  }
+}
+
+/* ───────── Section heading: words rise out of a mask ───────── */
+.shead.reveal {
+  transform: none;
+}
+.shead h2 .w {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
+}
+.shead h2 .w > span {
+  display: inline-block;
+  transform: translateY(115%) rotate(5deg);
+  transform-origin: 0 100%;
+  transition: transform 1s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--i) * 70ms + 120ms);
+}
+.shead.is-in h2 .w > span {
+  transform: none;
+}
+.eyebrow::after {
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  transition: transform 1s cubic-bezier(0.2, 0.8, 0.2, 1) 0.2s;
+}
+.shead.is-in .eyebrow::after {
+  transform: scaleX(1);
+}
+
+/* ───────── Reveal variants ───────── */
+.reveal--left {
+  transform: translateX(-56px);
+}
+.reveal--right {
+  transform: translateX(56px);
+}
+.reveal--scale {
+  transform: scale(0.94) translateY(20px);
+}
+
+/* ───────── Experience timeline draws as you scroll ───────── */
+.timeline::before {
+  opacity: 0.2;
+}
+.timeline::after {
+  content: '';
+  position: absolute;
+  left: 9px;
+  top: 14px;
+  bottom: 14px;
+  width: 2px;
+  border-radius: 2px;
+  background: linear-gradient(var(--indigo), var(--violet) 60%, var(--coral));
+  transform-origin: top;
+  transform: scaleY(var(--tl-p, 0));
+}
+.tl__dot {
+  transition:
+    background 0.5s,
+    box-shadow 0.5s;
+}
+.tl.is-in .tl__dot:not(.is-live) {
+  background: var(--indigo);
+  box-shadow: 0 0 0 7px rgba(79, 70, 229, 0.14);
+}
+
+/* ───────── Projects: phones float ───────── */
+.phones {
+  animation: float-y 7s ease-in-out infinite;
+}
+@keyframes float-y {
+  50% {
+    transform: translateY(-8px);
+  }
+}
+.cert__badge {
+  transition: transform 0.4s cubic-bezier(0.3, 1.4, 0.4, 1);
+}
+.cert:hover .cert__badge {
+  transform: scale(1.1) rotate(-6deg);
+}
+
+/* Shimmer on gradient text */
+.stat b {
+  background-size: 200% 100%;
+  animation: shimmer 6s linear infinite;
+}
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* ───────── Reduced motion ───────── */
+@media (prefers-reduced-motion: reduce) {
+  html:not(.is-ready) {
+    overflow: auto;
+  }
+  .pre {
+    display: none;
+  }
+  .hero__copy > :not(.hero__name),
+  .hero__scroll,
+  .marquee {
+    opacity: 1;
+    transform: none;
+  }
+  .hero__copy {
+    translate: none;
+    opacity: 1;
+  }
+  html:not(.is-ready) .nav {
+    opacity: 1;
+    translate: none;
+  }
+  .shead h2 .w > span,
+  .reveal--left,
+  .reveal--right,
+  .reveal--scale {
+    transform: none;
+  }
+  .eyebrow::after {
+    transform: none;
+  }
+  .timeline {
+    --tl-p: 1;
+  }
+  .phones {
+    animation: none;
+  }
+}

@@ -93,7 +93,7 @@ function PhonesVisual({ screens }) {
   }
   return (
     <div className="phones-wrap">
-      <div className="phones" onClick={next} title="Click for the next screen">
+      <div className="phones" onClick={next} data-cursor="Next">
         {screens.map((s, i) => (
           <figure key={s.src} className="phone" data-pos={place(i)}>
             <img src={s.src} alt={s.alt} loading="lazy" width="548" height="1192" />

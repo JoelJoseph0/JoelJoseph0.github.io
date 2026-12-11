@@ -53,19 +53,19 @@ export default function About() {
       <div className="container">
         <SectionHead num="01" label="About" title="Engineer by day, teacher at heart." />
         <div className="about">
-          <div className="about__photo reveal">
-            <div className="about__blob" aria-hidden="true" />
+          <div className="about__photo reveal reveal--left">
+            <div className="about__blob" aria-hidden="true" data-parallax="-0.08" />
             <div className="about__frame" ref={frame} onPointerMove={onMove} onPointerLeave={onLeave}>
               <img src={photo} alt="Portrait of Joel Joseph" width="863" height="1000" />
             </div>
-            <span className="float float--a">
+            <span className="float float--a" data-parallax="0.1">
               <Pin width={14} height={14} /> {profile.location}
             </span>
-            <span className="float float--b">TCS · Associate System Engineer</span>
-            <span className="float float--c">Claude Certified Architect</span>
+            <span className="float float--b" data-parallax="-0.12">TCS · Associate System Engineer</span>
+            <span className="float float--c" data-parallax="0.07">Claude Certified Architect</span>
           </div>
 
-          <div className="about__text reveal" style={{ '--d': '120ms' }}>
+          <div className="about__text reveal reveal--right" style={{ '--d': '120ms' }}>
             <p className="lead">{profile.shortBio}</p>
             {profile.longBio.map((p, i) => (
               <p key={i}>{p}</p>
