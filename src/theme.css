@@ -1,0 +1,258 @@
+/* ─────────────────────────────────────────────────────────────
+   Dark theme. Loaded last. Light values live in index.css; this
+   file only changes what differs when <html data-theme="dark">.
+   ───────────────────────────────────────────────────────────── */
+
+/* ───────── Toggle button (both themes) ───────── */
+.theme-toggle {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  transition:
+    background 0.25s,
+    border-color 0.25s,
+    transform 0.4s cubic-bezier(0.3, 1.4, 0.4, 1);
+}
+.theme-toggle:hover {
+  background: rgba(79, 70, 229, 0.1);
+  border-color: var(--indigo);
+  transform: rotate(18deg);
+}
+.theme-toggle svg {
+  overflow: visible;
+}
+.theme-toggle__core {
+  fill: currentColor;
+  transition: r 0.4s cubic-bezier(0.3, 1.2, 0.4, 1);
+}
+.theme-toggle__rays {
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  transform-origin: 12px 12px;
+  transition:
+    transform 0.6s cubic-bezier(0.3, 1.2, 0.4, 1),
+    opacity 0.3s;
+}
+.theme-toggle__bite {
+  transition:
+    cx 0.5s cubic-bezier(0.3, 1.2, 0.4, 1),
+    cy 0.5s cubic-bezier(0.3, 1.2, 0.4, 1);
+}
+.theme-toggle.is-dark .theme-toggle__core {
+  r: 8;
+}
+.theme-toggle.is-dark .theme-toggle__bite {
+  cx: 16;
+  cy: 8;
+}
+.theme-toggle.is-dark .theme-toggle__rays {
+  transform: rotate(90deg) scale(0.4);
+  opacity: 0;
+}
+@media (max-width: 860px) {
+  .nav__links {
+    order: 3;
+  }
+  .theme-toggle {
+    margin-left: auto;
+  }
+}
+
+/* smooth colour cross-fade while switching (removed again after 0.5s) */
+html.theme-fade *,
+html.theme-fade *::before,
+html.theme-fade *::after {
+  transition:
+    background-color 0.45s ease,
+    border-color 0.45s ease,
+    color 0.45s ease,
+    fill 0.45s ease,
+    stroke 0.45s ease,
+    box-shadow 0.45s ease !important;
+}
+
+/* ───────── Dark palette ───────── */
+[data-theme='dark'] {
+  --bg: #0d0f14;
+  --surface: rgba(24, 27, 37, 0.72);
+  --solid: #161922;
+  --ink: #eceef5;
+  --muted: #9ba2b5;
+  --line: rgba(255, 255, 255, 0.09);
+  --line-strong: rgba(255, 255, 255, 0.24);
+  --indigo: #8b86ff;
+  --violet: #a98bff;
+  --teal: #2dd4bf;
+  --coral: #ff7a59;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 14px 34px -14px rgba(0, 0, 0, 0.7);
+  color-scheme: dark;
+}
+[data-theme='dark'] ::selection {
+  color: #0d0f14;
+}
+
+/* body copy that used a hard-coded dark grey */
+[data-theme='dark'] .about__text p,
+[data-theme='dark'] .ticks li,
+[data-theme='dark'] .proj__sum,
+[data-theme='dark'] .cert__blurb {
+  color: #c4c9d8;
+}
+
+/* translucent light panels → translucent dark panels */
+[data-theme='dark'] .nav--solid,
+[data-theme='dark'] .pill {
+  background: rgba(20, 23, 31, 0.75);
+}
+@media (max-width: 860px) {
+  [data-theme='dark'] .nav {
+    background: rgba(20, 23, 31, 0.85);
+  }
+}
+[data-theme='dark'] .btn {
+  background: rgba(255, 255, 255, 0.05);
+}
+[data-theme='dark'] .btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+[data-theme='dark'] .marquee,
+[data-theme='dark'] .footer {
+  background: rgba(13, 15, 20, 0.8);
+}
+[data-theme='dark'] .nav__links a:hover {
+  background: rgba(255, 255, 255, 0.07);
+}
+
+/* things that were "ink on white": now light on dark, so flip their text */
+[data-theme='dark'] .nav__logo span,
+[data-theme='dark'] .nav__links a.is-active,
+[data-theme='dark'] .btn--primary,
+[data-theme='dark'] .float--c,
+[data-theme='dark'] .clink__icon,
+[data-theme='dark'] .sphere__hint,
+[data-theme='dark'] .cursor.has-label .cursor__ring {
+  color: #0d0f14;
+}
+[data-theme='dark'] .btn--primary {
+  background: var(--ink);
+  border-color: var(--ink);
+}
+[data-theme='dark'] .btn--primary:hover {
+  background: #fff;
+}
+[data-theme='dark'] .btn--primary::after {
+  background: linear-gradient(110deg, transparent 30%, rgba(79, 70, 229, 0.25) 50%, transparent 70%);
+}
+[data-theme='dark'] .cursor__ring {
+  border-color: rgba(255, 255, 255, 0.8);
+}
+[data-theme='dark'] .cursor.is-hover .cursor__ring {
+  background: rgba(139, 134, 255, 0.18);
+  border-color: var(--indigo);
+}
+[data-theme='dark'] .cursor.has-label .cursor__ring {
+  background: var(--ink);
+  border-color: var(--ink);
+}
+
+/* chips */
+[data-theme='dark'] .chip {
+  color: #d5d9e6;
+  background: rgba(255, 255, 255, 0.07);
+}
+[data-theme='dark'] .chip--indigo,
+[data-theme='dark'] .tl__period {
+  background: rgba(139, 134, 255, 0.16);
+  color: #c7c4ff;
+}
+[data-theme='dark'] .chip--violet {
+  background: rgba(169, 139, 255, 0.16);
+  color: #d8c8ff;
+}
+[data-theme='dark'] .chip--teal {
+  background: rgba(45, 212, 191, 0.14);
+  color: #7ff0df;
+}
+[data-theme='dark'] .chip--coral {
+  background: rgba(255, 122, 89, 0.15);
+  color: #ffb29b;
+}
+
+/* About */
+[data-theme='dark'] .about__frame {
+  border-color: #1b1e29;
+  background: #1b1e29;
+  box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.8);
+}
+[data-theme='dark'] .float {
+  background: #1b1e29;
+  color: var(--ink);
+}
+[data-theme='dark'] .float--c {
+  background: var(--ink);
+}
+[data-theme='dark'] .about__blob {
+  opacity: 0.4;
+}
+[data-theme='dark'] .proj__icon {
+  box-shadow: 0 4px 14px -4px rgba(0, 0, 0, 0.7);
+}
+
+/* Projects */
+[data-theme='dark'] .proj__viz:not(.proj__viz--phones) {
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px) 0 0 / 22px 22px,
+    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px) 0 0 / 22px 22px, rgba(139, 134, 255, 0.07);
+}
+[data-theme='dark'] .viz__box {
+  fill: #1b1e29;
+}
+[data-theme='dark'] .phone {
+  background: #1b1e29;
+  border-color: #2b3040;
+  box-shadow: 0 24px 40px -14px rgba(0, 0, 0, 0.8);
+}
+[data-theme='dark'] .phones__dots button.is-on {
+  background: var(--ink);
+}
+
+/* Skills sphere */
+[data-theme='dark'] .sphere {
+  background: radial-gradient(circle at 35% 30%, rgba(139, 134, 255, 0.18), rgba(139, 134, 255, 0.05) 65%, transparent 72%);
+}
+
+/* Certifications */
+[data-theme='dark'] .cert--feat {
+  border-color: rgba(255, 122, 89, 0.4);
+  background: linear-gradient(120deg, rgba(255, 122, 89, 0.1), rgba(24, 27, 37, 0.72) 45%);
+}
+
+/* Contact form */
+[data-theme='dark'] .form input,
+[data-theme='dark'] .form textarea {
+  background: #141720;
+  color: var(--ink);
+}
+[data-theme='dark'] ::placeholder {
+  color: #6c7286;
+}
+
+/* the dark "AI you can put your name on" strip: keep it, give it a rim so it reads on a dark page */
+[data-theme='dark'] .trust {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* gradient text stays vivid; the second hero word needs the lighter gradient */
+[data-theme='dark'] {
+  --grad: linear-gradient(120deg, #8b86ff, #b18cff 45%, #ff7a59);
+}

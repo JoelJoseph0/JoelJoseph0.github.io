@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import ThemeToggle from './ThemeToggle'
 
 const items = [
   ['about', 'About'],
@@ -74,6 +75,7 @@ export default function Nav() {
             </a>
           ))}
         </nav>
+        <ThemeToggle />
         <button className="nav__burger" aria-label="Toggle menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
           <i />
           <i />

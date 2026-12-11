@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import * as THREE from 'three'
 import { sphereSkills } from '../data/content'
+import { getTheme } from '../lib/theme'
 
 /**
  * Interactive 3D skill sphere. Words sit on a Fibonacci sphere, auto-rotate,
@@ -9,7 +10,7 @@ import { sphereSkills } from '../data/content'
 
 const COLORS = { indigo: '#4f46e5', teal: '#0d9488', coral: '#ea580c', violet: '#7c3aed' }
 
-function makeLabel(text, color) {
+function makeLabel(text, color, dark) {
   const dpr = 2
   const font = `600 ${26 * dpr}px "Space Grotesk Variable", "Inter Variable", system-ui, sans-serif`
   const c = document.createElement('canvas')
@@ -22,7 +23,7 @@ function makeLabel(text, color) {
   c.height = h
   ctx.font = font
   // pill
-  ctx.fillStyle = 'rgba(255,255,255,0.94)'
+  ctx.fillStyle = dark ? 'rgba(22,25,34,0.94)' : 'rgba(255,255,255,0.94)'
   ctx.strokeStyle = color
   ctx.lineWidth = 2.5 * dpr
   ctx.beginPath()
@@ -34,7 +35,7 @@ function makeLabel(text, color) {
   ctx.beginPath()
   ctx.arc(padX - 2 * dpr, h / 2, 5.5 * dpr, 0, Math.PI * 2)
   ctx.fill()
-  ctx.fillStyle = '#15171c'
+  ctx.fillStyle = dark ? '#eceef5' : '#15171c'
   ctx.textBaseline = 'middle'
   ctx.fillText(text, padX + 12 * dpr, h / 2 + 1 * dpr)
   const tex = new THREE.CanvasTexture(c)
@@ -81,7 +82,8 @@ export default function SkillSphere() {
     eq.rotation.x = Math.PI / 2
     group.add(eq)
 
-    // word sprites
+    // word sprites (label textures are redrawn when the theme changes)
+    let dark = getTheme() === 'dark'
     const sprites = []
     const N = sphereSkills.length
     const golden = Math.PI * (3 - Math.sqrt(5))
@@ -90,7 +92,7 @@ export default function SkillSphere() {
       const y = 1 - (i / (N - 1)) * 2
       const r = Math.sqrt(1 - y * y)
       const th = golden * i
-      const { tex, aspect } = makeLabel(text, COLORS[colorKey])
+      const { tex, aspect } = makeLabel(text, COLORS[colorKey], dark)
       const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false })
       const sp = new THREE.Sprite(mat)
       sp.userData.pos = new THREE.Vector3(Math.cos(th) * r * RAD, y * RAD, Math.sin(th) * r * RAD)
@@ -99,8 +101,27 @@ export default function SkillSphere() {
       sp.scale.set(sp.userData.base.x, sp.userData.base.y, 1)
       group.add(sp)
       sprites.push(sp)
-      disposables.push(tex, mat)
+      disposables.push(mat)
+      sp.userData.text = text
+      sp.userData.color = COLORS[colorKey]
     })
+
+    const onTheme = (e) => {
+      dark = e.detail === 'dark'
+      sprites.forEach((sp) => {
+        const { tex } = makeLabel(sp.userData.text, sp.userData.color, dark)
+        sp.material.map?.dispose()
+        sp.material.map = tex
+        sp.material.needsUpdate = true
+      })
+      guideMat.color.set(dark ? '#8b86ff' : '#4f46e5')
+      guideMat.opacity = dark ? 0.1 : 0.07
+    }
+    window.addEventListener('themechange', onTheme)
+    if (dark) {
+      guideMat.color.set('#8b86ff')
+      guideMat.opacity = 0.1
+    }
 
     const resize = () => {
       const w = wrap.clientWidth
@@ -222,6 +243,8 @@ export default function SkillSphere() {
       canvas.removeEventListener('pointerup', onUp)
       canvas.removeEventListener('pointercancel', onUp)
       canvas.removeEventListener('pointerleave', onLeave)
+      window.removeEventListener('themechange', onTheme)
+      sprites.forEach((sp) => sp.material.map?.dispose())
       disposables.forEach((d) => d.dispose())
       guide.geometry.dispose()
       guideMat.dispose()

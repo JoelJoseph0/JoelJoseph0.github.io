@@ -6,6 +6,7 @@ import '@fontsource-variable/jetbrains-mono'
 import 'lenis/dist/lenis.css'
 import './index.css'
 import './motion.css'
+import './theme.css'
 import App from './App.jsx'
 
 createRoot(document.getElementById('root')).render(

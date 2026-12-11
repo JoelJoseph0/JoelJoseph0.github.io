@@ -5,6 +5,15 @@
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#f6f5f1" />
+    <script>
+      // apply the saved (or system) theme before first paint, so there is no flash
+      try {
+        var t = localStorage.getItem('jj-theme')
+        if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+        document.documentElement.dataset.theme = t
+        if (t === 'dark') document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0d0f14')
+      } catch (e) {}
+    </script>
     <title>Joel Joseph | AI Engineer and Full Stack Developer</title>
     <meta
       name="description"

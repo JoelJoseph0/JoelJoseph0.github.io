@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import * as THREE from 'three'
 import { onReady } from '../lib/ready'
+import { getTheme } from '../lib/theme'
 
 /**
  * Full-screen Three.js scene behind the whole page.
@@ -376,6 +377,15 @@ export default function Background3D() {
     resize()
     window.addEventListener('resize', resize)
 
+    // ── theme: rings and halo switch colour; blending stays normal so it works on both backgrounds ──
+    let dark = getTheme() === 'dark'
+    const onTheme = (e) => {
+      dark = e.detail === 'dark'
+      ringMat.color.set(dark ? '#e6e8f2' : '#15171c')
+    }
+    ringMat.color.set(dark ? '#e6e8f2' : '#15171c')
+    window.addEventListener('themechange', onTheme)
+
     // ── input ──
     const mouse = { x: 0, y: 0, sx: 0, sy: 0, fx: 0, fy: 0, active: false }
     const onMove = (e) => {
@@ -503,8 +513,8 @@ export default function Background3D() {
       nodeMat.uniforms.uOpacity.value = fade
       lineMat.uniforms.uOpacity.value = lerp(wide ? 1 : 0.5, 0.35, e)
       orbMat.uniforms.uOpacity.value = lerp(wide ? 1 : 0.6, wide ? 0.34 : 0.2, e)
-      ringMat.opacity = 0.22 * fade
-      glowMat.opacity = 0.6 * fade * smooth(clamp(intro * 2, 0, 1))
+      ringMat.opacity = (dark ? 0.3 : 0.22) * fade
+      glowMat.opacity = (dark ? 0.85 : 0.6) * fade * smooth(clamp(intro * 2, 0, 1))
 
       renderer.render(scene, camera)
     }
@@ -514,6 +524,7 @@ export default function Background3D() {
       cancelAnimationFrame(raf)
       offReady()
       window.removeEventListener('resize', resize)
+      window.removeEventListener('themechange', onTheme)
       window.removeEventListener('pointermove', onMove)
       window.removeEventListener('pointerdown', onDown)
       document.removeEventListener('pointerleave', onLeave)
