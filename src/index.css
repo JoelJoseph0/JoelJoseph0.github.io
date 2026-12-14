@@ -1063,6 +1063,108 @@ html.is-ready .hero__name .word span {
   }
 }
 
+/* full-width showcase: wide screen + phone */
+.proj.proj--wide {
+  grid-template-columns: 1fr;
+}
+.proj--wide .proj__viz,
+.proj.proj--wide:nth-child(even) .proj__viz {
+  order: 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  padding: clamp(18px, 3.5vw, 44px);
+}
+.devices-wrap {
+  display: grid;
+  gap: 16px;
+  width: min(100%, 880px);
+  justify-items: center;
+}
+.devices {
+  position: relative;
+  width: 100%;
+  padding: 0 7% 5% 0;
+  cursor: pointer;
+}
+.devices__screen {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border: 8px solid #15171c;
+  border-radius: 18px;
+  background: #f6f6f4;
+  box-shadow: 0 30px 60px -22px rgba(21, 23, 28, 0.45);
+}
+.devices__phone {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 20%;
+  aspect-ratio: 548 / 1186;
+  overflow: hidden;
+  border: 5px solid #15171c;
+  border-radius: 20px;
+  background: #f6f6f4;
+  box-shadow: 0 24px 40px -14px rgba(21, 23, 28, 0.55);
+  animation: float-y 7s ease-in-out infinite;
+}
+.devices img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+  opacity: 0;
+  transform: scale(1.04);
+  transition:
+    opacity 0.6s,
+    transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.devices img.is-on {
+  opacity: 1;
+  transform: none;
+}
+.devices__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+.devices__label {
+  font: 500 12px var(--mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+@media (min-width: 861px) {
+  .proj--wide .ticks {
+    grid-template-columns: 1fr 1fr;
+    column-gap: 28px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .devices__phone {
+    animation: none;
+  }
+}
+
+/* side-by-side card with a laptop preview: give the picture more room */
+@media (min-width: 861px) {
+  .proj.proj--media {
+    grid-template-columns: 1.15fr 1fr;
+  }
+  .proj.proj--media:nth-child(even) {
+    grid-template-columns: 1fr 1.15fr;
+  }
+}
+.proj--media .proj__viz {
+  padding: 28px 20px;
+}
+
 /* project illustrations */
 .viz__box {
   fill: #fff;

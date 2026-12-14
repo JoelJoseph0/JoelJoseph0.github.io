@@ -2,6 +2,19 @@
 //  ALL SITE CONTENT LIVES HERE. Edit this file, not the components.
 // ─────────────────────────────────────────────────────────────
 
+import gdIcon from '../assets/glassdoctor/icon.png'
+import gdDashboard from '../assets/glassdoctor/dashboard.webp'
+import gdMenu from '../assets/glassdoctor/menu.webp'
+import gdLogin from '../assets/glassdoctor/login.webp'
+import gdProfit from '../assets/glassdoctor/profit.webp'
+import gdReceivables from '../assets/glassdoctor/receivables.webp'
+import gdJobs from '../assets/glassdoctor/jobs.webp'
+import gdPayables from '../assets/glassdoctor/payables.webp'
+import gdwHome from '../assets/glassdoctor-web/home.webp'
+import gdwServices from '../assets/glassdoctor-web/services.webp'
+import gdwAbout from '../assets/glassdoctor-web/about.webp'
+import gdwMobile from '../assets/glassdoctor-web/mobile.webp'
+
 export const profile = {
   name: 'Joel Joseph',
   location: 'Kerala, India',
@@ -100,7 +113,7 @@ import zenovaCare from '../assets/zenova/care.webp'
 
 // Source code for office and client projects is private, so live apps are linked instead.
 export const projectsIntro =
-  'Two Flutter apps live on Google Play, and three platforms built at TCS. The TCS projects are internal, so their source is private.'
+  'Two Flutter apps live on Google Play, a business app and a live website for a UAE glass company, and three platforms built at TCS. The TCS projects are internal, so their source is private.'
 
 export const projects = [
   {
@@ -146,6 +159,63 @@ export const projects = [
     ],
     tech: ['Flutter', 'Firebase'],
     links: [{ label: 'Get it on Google Play', href: 'https://play.google.com/store/apps/details?id=com.zenovapatient.app' }],
+  },
+  {
+    id: 'glass-doctor',
+    visual: 'devices',
+    wide: true,
+    icon: gdIcon,
+    devices: {
+      wide: [
+        { src: gdProfit, label: 'Profit and loss', alt: 'The Glass Doctor profit and loss report with revenue, costs, margins and a six month chart' },
+        { src: gdReceivables, label: 'Customer receivables', alt: 'The Glass Doctor customer receivables with overdue totals, invoice ageing and post-dated cheques' },
+        { src: gdJobs, label: 'Job management', alt: 'The Glass Doctor job management with job counts, a stage chart and the job list' },
+        { src: gdPayables, label: 'Supplier payables', alt: 'The Glass Doctor supplier payables with outstanding balances and scheduled cheques' },
+      ],
+      phones: [
+        { src: gdDashboard, alt: 'The Glass Doctor phone dashboard with receivable, payable, cash and revenue totals' },
+        { src: gdMenu, alt: 'The Glass Doctor phone menu listing jobs, customers, payroll and accounts' },
+        { src: gdLogin, alt: 'The Glass Doctor owner login screen' },
+      ],
+    },
+    kicker: 'Flutter app · Business management · In active development',
+    title: 'The Glass Doctor',
+    summary:
+      'A Flutter and Firebase app that runs the day-to-day books of a glass-fitting business in the UAE. It follows each job from order to invoice to payment, and works out receivables, payables, cash and profit live from a single transaction ledger.',
+    points: [
+      'Jobs from New to Closed with customer advances, numbered VAT invoices as PDFs, and credit notes.',
+      'Receivables and payables with ageing, part payments, customer statements and post-dated cheques that post on their cheque date.',
+      'Payroll, cash and bank accounts, a partners’ account, profit and loss (overall and per job) and a VAT summary.',
+      'Firestore rules limit every record to its owner. The money calculations are plain Dart, covered by 50 automated tests.',
+    ],
+    tech: ['Flutter', 'Dart', 'Firebase Auth', 'Cloud Firestore'],
+    links: [],
+  },
+  {
+    id: 'glass-doctor-web',
+    visual: 'devices',
+    accent: '140, 112, 70',
+    icon: gdIcon,
+    devices: {
+      wide: [
+        { src: gdwHome, label: 'Home', alt: 'The Glass Doctor website home page with a glass office photo and the headline Excellence Through Transparency' },
+        { src: gdwServices, label: 'Services', alt: 'The Glass Doctor website services page with photos of glass partitions and aluminium work' },
+        { src: gdwAbout, label: 'About', alt: 'The Glass Doctor website about page' },
+      ],
+      phones: [{ src: gdwMobile, alt: 'The Glass Doctor website home page on a phone' }],
+    },
+    kicker: 'Business website · Live',
+    title: 'The Glass Doctor Website',
+    summary:
+      'The public website for The Glass Doctor, a glass and aluminium company in Sharjah, UAE. It presents the services, completed work and areas served, and lets visitors ask for a quote.',
+    points: [
+      'Home, about, services, projects and contact pages, with a gallery of commercial and residential work.',
+      'Quote requests through a contact form (EmailJS) and a one-tap WhatsApp button.',
+      'Pages pre-rendered at build time for search engines, with layouts for phone and desktop.',
+      'Deployed to the company’s own domain with GitHub Actions.',
+    ],
+    tech: ['React', 'TypeScript', 'Tailwind CSS', 'Vite', 'EmailJS'],
+    links: [{ label: 'Visit website', href: 'https://theglassdoctor.ae/' }],
   },
   {
     id: 'stack-bridge',

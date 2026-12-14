@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { projects, projectsIntro } from '../data/content'
 import SectionHead from './SectionHead'
 import { ArrowUpRight } from './icons'
@@ -111,6 +111,59 @@ function PhonesVisual({ screens }) {
   )
 }
 
+/* A wide screen with a phone in front: the same app in both layouts. Cycles by itself while on screen. */
+function DevicesVisual({ wide, phones }) {
+  const [i, setI] = useState(0)
+  const [paused, setPaused] = useState(false)
+  const ref = useRef(null)
+  const w = i % wide.length
+  const next = () => setI((v) => v + 1)
+
+  useEffect(() => {
+    if (paused || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    let timer = 0
+    const io = new IntersectionObserver(
+      ([e]) => {
+        clearInterval(timer)
+        if (e.isIntersecting) timer = setInterval(() => setI((v) => v + 1), 3600)
+      },
+      { threshold: 0.4 },
+    )
+    io.observe(ref.current)
+    return () => {
+      io.disconnect()
+      clearInterval(timer)
+    }
+  }, [paused])
+
+  const hover = (value) => (e) => e.pointerType === 'mouse' && setPaused(value)
+
+  return (
+    <div className="devices-wrap" ref={ref} onPointerEnter={hover(true)} onPointerLeave={hover(false)}>
+      <div className="devices" onClick={next} data-cursor="Next">
+        <div className="devices__screen">
+          {wide.map((s, k) => (
+            <img key={s.src} src={s.src} alt={s.alt} className={k === w ? 'is-on' : ''} aria-hidden={k !== w} loading="lazy" width="1400" height="875" />
+          ))}
+        </div>
+        <div className="devices__phone">
+          {phones.map((s, k) => (
+            <img key={s.src} src={s.src} alt={s.alt} className={k === i % phones.length ? 'is-on' : ''} aria-hidden={k !== i % phones.length} loading="lazy" width="548" height="1186" />
+          ))}
+        </div>
+      </div>
+      <div className="devices__bar">
+        <span className="devices__label">{wide[w].label}</span>
+        <div className="phones__dots" role="group" aria-label="Choose screenshot">
+          {wide.map((s, k) => (
+            <button key={s.src} type="button" className={k === w ? 'is-on' : ''} aria-label={`Show ${s.label}`} aria-pressed={k === w} onClick={() => setI(k)} />
+          ))}
+        </div>
+      </div>
+    </div>
+  )
+}
+
 const visuals = { stack: StackVisual, embeddings: EmbeddingsVisual, scanner: ScannerVisual }
 
 function ProjectCard({ p, i }) {
@@ -121,8 +174,9 @@ function ProjectCard({ p, i }) {
     const r = el.getBoundingClientRect()
     const x = (e.clientX - r.left) / r.width
     const y = (e.clientY - r.top) / r.height
-    el.style.setProperty('--rx', `${(0.5 - y) * 5}deg`)
-    el.style.setProperty('--ry', `${(x - 0.5) * 7}deg`)
+    const tilt = p.wide ? 0.3 : 1 // a full-width card needs a gentler tilt
+    el.style.setProperty('--rx', `${(0.5 - y) * 5 * tilt}deg`)
+    el.style.setProperty('--ry', `${(x - 0.5) * 7 * tilt}deg`)
     el.style.setProperty('--mx', `${x * 100}%`)
     el.style.setProperty('--my', `${y * 100}%`)
   }
@@ -131,10 +185,10 @@ function ProjectCard({ p, i }) {
     ref.current.style.setProperty('--ry', '0deg')
   }
   return (
-    <article className="proj card reveal" ref={ref} onPointerMove={onMove} onPointerLeave={onLeave} style={{ '--d': `${i * 100}ms` }}>
+    <article className={`proj card reveal ${p.wide ? 'proj--wide' : p.devices ? 'proj--media' : ''}`} ref={ref} onPointerMove={onMove} onPointerLeave={onLeave} style={{ '--d': `${i * 100}ms` }}>
       <div className="proj__glow" aria-hidden="true" />
       <div className={`proj__viz ${p.screens ? 'proj__viz--phones' : ''}`} style={p.accent ? { '--viz': p.accent } : undefined}>
-        {p.screens ? <PhonesVisual screens={p.screens} /> : <Visual />}
+        {p.devices ? <DevicesVisual {...p.devices} /> : p.screens ? <PhonesVisual screens={p.screens} /> : <Visual />}
       </div>
       <div className="proj__body">
         <p className="kicker">
